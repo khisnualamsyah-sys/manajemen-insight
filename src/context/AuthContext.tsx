@@ -22,13 +22,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true;
 
     async function initAuth() {
-      if (isSupabaseConfigured && supabase) {
+      const client = supabase;
+      if (isSupabaseConfigured && client) {
         const {
           data: { session },
-        } = await supabase.auth.getSession();
+        } = await client.auth.getSession();
 
         if (session?.user) {
-          const { data: adminProfile } = await supabase
+          const { data: adminProfile } = await client
             .from('admin_users')
             .select('user_id, email, full_name, role')
             .eq('user_id', session.user.id)
@@ -40,12 +41,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         if (active) setLoading(false);
 
-        supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+        client.auth.onAuthStateChange(async (_event, nextSession) => {
           if (!nextSession?.user) {
             setAdminUser(null);
             return;
           }
-          const { data: profile } = await supabase
+          const { data: profile } = await client
             .from('admin_users')
             .select('user_id, email, full_name, role')
             .eq('user_id', nextSession.user.id)
